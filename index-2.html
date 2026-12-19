@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7b8d0">
+<title>Going Seventeen 💗</title>
+<style>
+:root{--pink:#f7b8d0;--deep:#b94f7b;--bg:#fff7fa;--ink:#392532;--muted:#806b76;--card:#fff;--line:#f1d8e2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#ffe6ef 0,#fff7fa 250px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{padding:28px 18px 22px;text-align:center;background:radial-gradient(circle at 20% 20%,#fff 0 4px,transparent 5px),linear-gradient(135deg,#f8c7d9,#f4a9c5);border-radius:0 0 28px 28px}
+h1{font-size:29px;margin:6px 0;color:#6d3150}header p{margin:0;color:#75435a}
+main{max-width:680px;margin:18px auto;padding:0 14px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 5px 18px #9b557510}
+h2{font-size:18px;margin:0 0 12px;color:#793c59}
+.stats{display:flex;gap:10px}.stat{flex:1;background:#fff0f5;border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:23px;color:var(--deep)}
+input{width:100%;border:1px solid #e8c7d5;border-radius:12px;padding:13px;font:inherit;background:#fff;color:var(--ink);margin:5px 0 10px}
+button,.linkbtn{border:0;border-radius:12px;padding:11px 14px;background:var(--deep);color:#fff;font:600 14px system-ui;text-decoration:none;display:inline-block;cursor:pointer}
+button.secondary,.linkbtn.secondary{background:#ffedf3;color:#8e4162;border:1px solid #f1d2df}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.item{display:flex;align-items:center;gap:10px;border-top:1px solid #f5e5eb;padding:12px 0}
+.item:first-child{border-top:0}.item input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#c45c85}
+.item .name{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#a38e98}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{color:var(--muted);text-align:center;padding:18px 4px}
+footer{text-align:center;color:#9a7c8a;font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:34px">💎🌸</div>
+  <h1>GOING SEVENTEEN</h1>
+  <p>Твой уютный розовый список просмотров</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Мой прогресс 💗</h2>
+    <div class="stats">
+      <div class="stat"><b id="total">0</b><span class="small">в списке</span></div>
+      <div class="stat"><b id="watched">0</b><span class="small">просмотрено</span></div>
+      <div class="stat"><b id="percent">0%</b><span class="small">прогресс</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Добавить выпуск ✨</h2>
+    <form id="addForm">
+      <input id="episodeName" maxlength="100" placeholder="Например: название или номер выпуска" required>
+      <div class="controls">
+        <button type="submit">＋ Добавить в список</button>
+        <a class="linkbtn secondary" id="searchLink" href="https://www.youtube.com/results?search_query=Going+Seventeen+русская+озвучка" target="_blank" rel="noopener">Найти на YouTube</a>
+      </div>
+    </form>
+    <p class="small">Поиск поможет найти русскую озвучку. Ссылки на конкретные видео пока не проверены.</p>
+  </section>
+  <section class="card">
+    <h2>Мои выпуски 🎀</h2>
+    <div class="controls" style="margin-bottom:8px">
+      <button class="secondary" id="allBtn" type="button">Все</button>
+      <button class="secondary" id="todoBtn" type="button">Не просмотрено</button>
+      <button class="secondary" id="doneBtn" type="button">Просмотрено</button>
+    </div>
+    <div id="episodes"><div class="empty">Добавь первый выпуск — и он появится здесь 💕</div></div>
+  </section>
+  <footer>Прогресс сохраняется в этом браузере на твоём устройстве. Это фанатский проект, неофициально связанный с SEVENTEEN.</footer>
+</main>
+<script>
+const KEY='gosev-pink-episodes-v1';
+let episodes=[]; let filter='all';
+try{episodes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(episodes))episodes=[]}catch(e){episodes=[]}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(episodes))}catch(e){} render()}
+function render(){
+ const watched=episodes.filter(x=>x.done).length;
+ $('total').textContent=episodes.length;$('watched').textContent=watched;
+ $('percent').textContent=episodes.length?Math.round(watched/episodes.length*100)+'%':'0%';
+ const shown=episodes.filter(x=>filter==='all'||(filter==='done'?x.done:!x.done));
+ const root=$('episodes');root.innerHTML='';
+ if(!shown.length){root.innerHTML='<div class="empty">Здесь пока пусто 🌷</div>';return}
+ shown.forEach(ep=>{
+  const row=document.createElement('div');row.className='item';
+  const check=document.createElement('input');check.type='checkbox';check.checked=ep.done;check.setAttribute('aria-label','Отметить просмотренным');check.addEventListener('change',()=>{ep.done=check.checked;save()});
+  const name=document.createElement('span');name.className='name'+(ep.done?' done':'');name.textContent=ep.name;
+  const search=document.createElement('a');search.className='linkbtn secondary';search.textContent='YouTube';search.target='_blank';search.rel='noopener';search.href='https://www.youtube.com/results?search_query='+encodeURIComponent('Going Seventeen '+ep.name+' русская озвучка');
+  const del=document.createElement('button');del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Удалить выпуск');del.addEventListener('click',()=>{episodes=episodes.filter(x=>x.id!==ep.id);save()});
+  row.append(check,name,search,del);root.append(row);
+ });
+}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('episodeName').value.trim();if(!name)return;episodes.unshift({id:Date.now()+Math.random(),name,done:false});$('episodeName').value='';filter='all';save()});
+$('allBtn').onclick=()=>{filter='all';render()};$('todoBtn').onclick=()=>{filter='todo';render()};$('doneBtn').onclick=()=>{filter='done';render()};
+$('episodeName').addEventListener('input',()=>{$('searchLink').href='https://www.youtube.com/results?search_query='+encodeURIComponent('Going Seventeen '+$('episodeName').value+' русская озвучка')});
+render();
+</script>
+</body>
+</html>
